@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "OmniTask": {
+      "title": "OmniTask",
+      "description": "A user-owned task item stored in a user subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Task title (1..140 chars)." },
+        "notes": { "type": "string", "description": "Optional notes (0..500 chars)." },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"], "description": "Priority level." },
+        "category": { "type": "string", "description": "Category label (1..40 chars)." },
+        "done": { "type": "boolean", "description": "Completion state." },
+        "dueLabel": { "type": "string", "description": "Optional due date label (0..40 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "priority", "category", "done", "createdAt", "updatedAt"]
+    },
+    "OmniNote": {
+      "title": "OmniNote",
+      "description": "A user-owned note card with optional pin and color tag.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Note title (1..120 chars)." },
+        "content": { "type": "string", "description": "Note body text (0..5000 chars)." },
+        "colorTag": { "type": "string", "enum": ["INDIGO", "EMERALD", "AMBER", "CORAL", "SLATE"], "description": "Accent color token." },
+        "pinned": { "type": "boolean", "description": "Whether note is pinned to top." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "content", "colorTag", "pinned", "createdAt", "updatedAt"]
+    },
+    "OmniHabit": {
+      "title": "OmniHabit",
+      "description": "A daily habit with streak tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Habit name (1..80 chars)." },
+        "iconKey": { "type": "string", "enum": ["WATER", "WORKOUT", "READ", "MEDITATE", "SLEEP", "CODE", "WALK", "FOCUS"], "description": "Icon identifier." },
+        "colorTag": { "type": "string", "enum": ["INDIGO", "EMERALD", "AMBER", "CORAL"], "description": "Accent color token." },
+        "streakCount": { "type": "integer", "description": "Current streak count (0..10000)." },
+        "bestStreak": { "type": "integer", "description": "Best recorded streak (0..10000)." },
+        "targetPerWeek": { "type": "integer", "description": "Target days per week (1..7)." },
+        "lastCompletedDate": { "type": "string", "description": "Optional ISO date YYYY-MM-DD of last completion." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "iconKey", "colorTag", "streakCount", "bestStreak", "targetPerWeek", "createdAt", "updatedAt"]
+    },
+    "OmniTransaction": {
+      "title": "OmniTransaction",
+      "description": "An income or expense record in the budget hub.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Transaction description (1..80 chars)." },
+        "amount": { "type": "number", "description": "Positive monetary amount (0.01..10000000.0)." },
+        "type": { "type": "string", "enum": ["EXPENSE", "INCOME"], "description": "Transaction direction." },
+        "category": { "type": "string", "description": "Category label (1..40 chars)." },
+        "dateLabel": { "type": "string", "description": "ISO date YYYY-MM-DD." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "amount", "type", "category", "dateLabel", "createdAt", "updatedAt"]
+    },
+    "OmniCountdown": {
+      "title": "OmniCountdown",
+      "description": "A saved milestone countdown date.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Event name (1..80 chars)." },
+        "targetEpochDay": { "type": "integer", "description": "Epoch day number of target date." },
+        "colorTag": { "type": "string", "enum": ["INDIGO", "EMERALD", "AMBER", "CORAL"], "description": "Accent color token." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "targetEpochDay", "colorTag", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/OmniTask" },
+      "description": "User-isolated tasks subcollection."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/OmniNote" },
+      "description": "User-isolated notes subcollection."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/OmniHabit" },
+      "description": "User-isolated daily habits subcollection."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/OmniTransaction" },
+      "description": "User-isolated budget transactions subcollection."
+    },
+    "/users/{userId}/countdowns/{countdownId}": {
+      "schema": { "$ref": "#/entities/OmniCountdown" },
+      "description": "User-isolated milestone countdowns subcollection."
+    }
+  }
+}

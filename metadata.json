@@ -1,0 +1,6 @@
+{
+  "name": "Omni",
+  "description": "All-in-one daily hub for tasks, notes, habits, expenses, timers, calculators, converters, and device utilities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

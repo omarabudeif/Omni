@@ -1,0 +1,174 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidTask(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+             data.priority in ['LOW', 'MEDIUM', 'HIGH'] &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.done is bool &&
+             (!('dueLabel' in data) || (data.dueLabel is string && data.dueLabel.size() <= 40)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNote(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.content is string && data.content.size() <= 5000 &&
+             data.colorTag in ['INDIGO', 'EMERALD', 'AMBER', 'CORAL', 'SLATE'] &&
+             data.pinned is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHabit(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.iconKey in ['WATER', 'WORKOUT', 'READ', 'MEDITATE', 'SLEEP', 'CODE', 'WALK', 'FOCUS'] &&
+             data.colorTag in ['INDIGO', 'EMERALD', 'AMBER', 'CORAL'] &&
+             data.streakCount is int && data.streakCount >= 0 && data.streakCount <= 10000 &&
+             data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 10000 &&
+             data.targetPerWeek is int && data.targetPerWeek >= 1 && data.targetPerWeek <= 7 &&
+             (!('lastCompletedDate' in data) || (data.lastCompletedDate is string && data.lastCompletedDate.size() <= 10)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.amount is number && data.amount > 0 && data.amount <= 10000000 &&
+             data.type in ['EXPENSE', 'INCOME'] &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 10 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCountdown(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.targetEpochDay is int && data.targetEpochDay >= 1 && data.targetEpochDay <= 100000 &&
+             data.colorTag in ['INDIGO', 'EMERALD', 'AMBER', 'CORAL'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId}/tasks/{taskId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(taskId);
+      allow create: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'priority', 'category', 'done', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'notes', 'priority', 'category', 'done', 'dueLabel', 'createdAt', 'updatedAt']) &&
+                       isValidTask(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       isValidTask(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'notes', 'priority', 'category', 'done', 'dueLabel', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(taskId);
+    }
+
+    match /users/{userId}/notes/{noteId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(noteId);
+      allow create: if isOwner(userId) &&
+                       isValidId(noteId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'content', 'colorTag', 'pinned', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'content', 'colorTag', 'pinned', 'createdAt', 'updatedAt']) &&
+                       isValidNote(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(noteId) &&
+                       isValidNote(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'colorTag', 'pinned', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(noteId);
+    }
+
+    match /users/{userId}/habits/{habitId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(habitId);
+      allow create: if isOwner(userId) &&
+                       isValidId(habitId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'iconKey', 'colorTag', 'streakCount', 'bestStreak', 'targetPerWeek', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'iconKey', 'colorTag', 'streakCount', 'bestStreak', 'targetPerWeek', 'lastCompletedDate', 'createdAt', 'updatedAt']) &&
+                       isValidHabit(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(habitId) &&
+                       isValidHabit(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'iconKey', 'colorTag', 'streakCount', 'bestStreak', 'targetPerWeek', 'lastCompletedDate', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(habitId);
+    }
+
+    match /users/{userId}/transactions/{txId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(txId);
+      allow create: if isOwner(userId) &&
+                       isValidId(txId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'amount', 'type', 'category', 'dateLabel', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'amount', 'type', 'category', 'dateLabel', 'createdAt', 'updatedAt']) &&
+                       isValidTransaction(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(txId) &&
+                       isValidTransaction(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'amount', 'type', 'category', 'dateLabel', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(txId);
+    }
+
+    match /users/{userId}/countdowns/{countdownId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(countdownId);
+      allow create: if isOwner(userId) &&
+                       isValidId(countdownId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'targetEpochDay', 'colorTag', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'targetEpochDay', 'colorTag', 'createdAt', 'updatedAt']) &&
+                       isValidCountdown(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(countdownId) &&
+                       isValidCountdown(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'targetEpochDay', 'colorTag', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(countdownId);
+    }
+  }
+}

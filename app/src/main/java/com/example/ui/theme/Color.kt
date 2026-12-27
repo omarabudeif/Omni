@@ -1,0 +1,42 @@
+package com.example.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Brand & Category Accents
+val OmniIndigo = Color(0xFF6366F1)
+val OmniIndigoBright = Color(0xFF818CF8)
+val OmniIndigoDeep = Color(0xFF3730A3)
+val OmniEmerald = Color(0xFF10B981)
+val OmniEmeraldSoft = Color(0xFF34D399)
+val OmniAmber = Color(0xFFF59E0B)
+val OmniAmberSoft = Color(0xFFFBBF24)
+val OmniCoral = Color(0xFFF43F5E)
+val OmniCoralSoft = Color(0xFFFB7185)
+val OmniCyan = Color(0xFF06B6D4)
+val OmniSlate = Color(0xFF64748B)
+
+// Dark Theme (Swiss Obsidian)
+val DarkBackground = Color(0xFF0B0D12)
+val DarkSurface = Color(0xFF12151E)
+val DarkSurfaceVariant = Color(0xFF1A1E2A)
+val DarkSurfaceContainerLow = Color(0xFF0F1219)
+val DarkSurfaceContainer = Color(0xFF151924)
+val DarkSurfaceContainerHigh = Color(0xFF1D2231)
+val DarkSurfaceContainerHighest = Color(0xFF262C3F)
+val DarkOnSurface = Color(0xFFF1F5F9)
+val DarkOnSurfaceVariant = Color(0xFF94A3B8)
+val DarkOutline = Color(0xFF334155)
+val DarkOutlineVariant = Color(0xFF22283A)
+
+// Light Theme (Warm Stone Editorial)
+val LightBackground = Color(0xFFF5F4EF)
+val LightSurface = Color(0xFFFFFFFF)
+val LightSurfaceVariant = Color(0xFFECEAE2)
+val LightSurfaceContainerLow = Color(0xFFF9F8F4)
+val LightSurfaceContainer = Color(0xFFF0EEE8)
+val LightSurfaceContainerHigh = Color(0xFFE7E4DC)
+val LightSurfaceContainerHighest = Color(0xFFDDD9CE)
+val LightOnSurface = Color(0xFF111827)
+val LightOnSurfaceVariant = Color(0xFF525866)
+val LightOutline = Color(0xFFC9C4B7)
+val LightOutlineVariant = Color(0xFFE0DCD1)

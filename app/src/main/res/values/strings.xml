@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Omni</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_life">Life</string>
+    <string name="nav_toolbox">Tools</string>
+    <string name="nav_more">More</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="empty_tasks_title">All caught up</string>
+    <string name="empty_tasks_subtitle">Tap + to capture your next task or priority.</string>
+    <string name="empty_notes_title">No notes yet</string>
+    <string name="empty_notes_subtitle">Jot down quick thoughts, ideas, or checklists.</string>
+    <string name="empty_habits_title">Start a streak</string>
+    <string name="empty_habits_subtitle">Add a daily habit and build unstoppable momentum.</string>
+    <string name="empty_budget_title">No entries logged</string>
+    <string name="empty_budget_subtitle">Track your expenses and income with clear category bars.</string>
+</resources>
